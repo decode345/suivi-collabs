@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Suivi collabs Mes comptes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column, phone first. Summary on top, then one card per deal; the "à faire" block is the loudest thing on each card. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#141a24; --muted:#5d6878; --line:#dfe4ec;
+  --accent:#2f5bd8; --accent-soft:#e6ecfb;
+  --todo:#b3261e; --todo-soft:#fdecea; --wait:#8a5a00; --wait-soft:#fdf3d9; --done:#1b6e45; --done-soft:#e2f4ea;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f131a; --surface:#181e28; --fg:#eef1f6; --muted:#9aa5b5; --line:#2a3342;
+  --accent:#8fa9ff; --accent-soft:#1f2a47;
+  --todo:#ff8a80; --todo-soft:#3a1b1a; --wait:#f2c45c; --wait-soft:#3a2e12; --done:#6fd39c; --done-soft:#173326;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f131a; --surface:#181e28; --fg:#eef1f6; --muted:#9aa5b5; --line:#2a3342;
+  --accent:#8fa9ff; --accent-soft:#1f2a47;
+  --todo:#ff8a80; --todo-soft:#3a1b1a; --wait:#f2c45c; --wait-soft:#3a2e12; --done:#6fd39c; --done-soft:#173326;
+  color-scheme:dark }
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--display);font-size:30px;line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+.updated{color:var(--muted);font-size:13px}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-weight:600;font-size:13.5px;background:var(--surface);border:1px solid var(--line)}
+.chip.todo{background:var(--todo-soft);color:var(--todo);border-color:transparent}
+.chip.ok{background:var(--done-soft);color:var(--done);border-color:transparent}
+h2{font-family:var(--display);font-size:18px;margin:0;font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2 small{font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:12px}
+.deal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.deal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:21px;font-weight:700;line-height:1.15}
+.via{color:var(--muted);font-size:13px}
+.pill{padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill.todo{background:var(--todo-soft);color:var(--todo)} .pill.wait{background:var(--wait-soft);color:var(--wait)} .pill.done{background:var(--done-soft);color:var(--done)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.steps li{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--muted);min-width:0}
+.steps li::before{content:"";height:6px;border-radius:3px;background:var(--line)}
+.steps li.past::before{background:var(--done)} .steps li.past{color:var(--fg)}
+.steps li.now::before{background:var(--accent)} .steps li.now{color:var(--accent);font-weight:600}
+.steps li.now.todo::before{background:var(--todo)} .steps li.now.todo{color:var(--todo)}
+.steps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.box{border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.box.todo{background:var(--todo-soft)} .box.wait{background:var(--wait-soft)} .box.done{background:var(--done-soft)}
+.box-title{font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.box.todo .box-title{color:var(--todo)} .box.wait .box-title{color:var(--wait)} .box.done .box-title{color:var(--done)}
+.box ol,.box ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.box p{margin:0}
+dl{margin:0;display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:6px 14px;font-size:14px}
+dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--muted)}
+.empty strong{color:var(--fg);display:block;margin-bottom:2px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+.send{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.send label{font-weight:600;font-size:13px}
+.send textarea,.send input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;box-sizing:border-box}
+.send textarea{resize:vertical;min-height:140px}
+.send textarea:focus,.send input:focus,.send button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.send-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.send button{font:inherit;font-weight:600;background:var(--fg);color:var(--bg);border:0;border-radius:10px;padding:10px 20px;cursor:pointer}
+.send button:disabled{opacity:.6;cursor:default}
+.brief{background:var(--surface);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.brief-title{font-weight:700;font-size:15px}
+.brief ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.msg{font-size:13.5px;min-width:0}
+.msg.ok{color:var(--done)} .msg.err{color:var(--todo)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const DATA = {
+ "creator": "Mes comptes",
+ "accounts": [
+  {
+   "name": "Sra Web",
+   "handle": "@sra_web",
+   "deals": [
+    {
+     "brand": "Enter AI",
+     "status": "video",
+     "step": 2,
+     "id": "sraweb-enter",
+     "note": "Modification de la vidéo",
+     "info": [
+      "À 0:16 : le texte du site Enter est déformé à l'écran. Remplace ce plan par un autre.",
+      "À 0:19 : ajoute le prompt en haut à gauche du fond vert, pour montrer comment le résultat est créé (pas seulement le résultat final).",
+      "Fin de la vidéo : remplace « Creo que te dan 200 créditos gratis » par « Te damos 200 créditos gratis ».",
+      "Envoie ici le lien Google Drive de la vidéo corrigée."
+     ]
+    },
+    {
+     "brand": "Abacus.AI",
+     "status": "wait",
+     "step": 4,
+     "id": "sraweb-abacus"
+    },
+    {
+     "brand": "Dreamina",
+     "status": "wait",
+     "step": 1,
+     "id": "sraweb-dreamina"
+    }
+   ]
+  },
+  {
+   "name": "Websconia",
+   "handle": "@websconia_ia",
+   "deals": [
+    {
+     "brand": "Tripo",
+     "status": "wait",
+     "step": 0,
+     "id": "websconia-tripo"
+    },
+    {
+     "brand": "Dreamina",
+     "status": "wait",
+     "step": 1,
+     "id": "websconia-dreamina"
+    }
+   ]
+  },
+  {
+   "name": "Toutou Explique",
+   "handle": "@toutouexplique",
+   "deals": []
+  },
+  {
+   "name": "Decode Business",
+   "handle": "@decode_business",
+   "deals": [
+    {
+     "brand": "Teamily AI",
+     "status": "script",
+     "step": 1,
+     "id": "decode-teamily",
+     "note": "Premier script",
+     "info": [
+      "Lis le brief de la marque (PDF joint au mail, pas encore ouvert) et regarde les démos des fonctions avant d'écrire.",
+      "Sujet : une vraie tâche d'un business, d'une équipe ou d'une communauté, réalisée dans Teamily avec un vrai collaborateur et plusieurs agents IA personnalisés. Le collaborateur n'a pas besoin d'apparaître à l'écran, mais il doit vraiment participer au même projet.",
+      "Sujet interdit : la gestion de ses propres sponsorings ou de ses vidéos sponsorisées.",
+      "Montre une ou deux fonctions parmi : Video Agent, Loop, Website Builder (Open Studio), AI-native IM, Voice Agent, Scheduled Tasks, AI-native Community.",
+      "Le script doit indiquer : l'accroche, la tâche réelle, les personnes et les agents, les fonctions et actions montrées, l'apport du collaborateur, le résultat final (avant / après), et une ressource réutilisable pour le public (prompt, workflow, modèle ou guide).",
+      "Appel à l'action, au choix : « Comment TEAM and I'll DM you the Teamily tracking link. » ou « Try Teamily through the link in my bio. »",
+      "Format : vertical 9:16, 30 à 60 secondes (90 au maximum), sous-titres complets. Les images du produit seront filmées dans son propre compte Teamily : aucune image des démos officielles, aucune interface générée par IA.",
+      "Le concept, l'histoire et le script doivent être nettement différents de ceux de l'autre compte qui fait la même campagne (Negotium).",
+      "Dépose ici le script écrit."
+     ]
+    }
+   ]
+  }
+ ]
+};
+const STEPS = ["Deal","Script","Vidéo","Validation","En ligne","Paiement"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL = {script:"🔴 Script à envoyer", video:"🔴 Vidéo à envoyer", wait:"⏳ En cours", done:"✅ Terminé"};
+const TEXT = {script:"Colle ton script ci-dessous, puis clique sur Envoyer.", video:"Colle le lien Google Drive de ta vidéo, puis clique sur Envoyer.", wait:"Rien à faire pour l'instant.", done:"Collab terminée."};
+const WHATSAPP = "Envoie-le dans le groupe WhatsApp.";
+function form(d){
+  const k = d.status; if(k!=='script' && k!=='video') return "";
+  const fid = 'f-'+d.id+'-'+k;
+  const field = k==='script'
+    ? `<textarea id="${esc(fid)}" rows="8" placeholder="Colle ton script ici"></textarea>`
+    : `<input id="${esc(fid)}" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/...">`;
+  return `<form class="send" data-deal="${esc(d.id)}" data-kind="${k}"><label for="${esc(fid)}">${k==='script'?'Ton script':'Lien Google Drive de ta vidéo'}</label>${field}<div class="send-row"><button type="submit">Envoyer</button><span class="msg" role="status"></span></div></form>`;
+}
+function brief(d){
+  const todo = d.status==='script'||d.status==='video';
+  const info = Array.isArray(d.info)?d.info:[];
+  if(!todo || (!d.note && !info.length)) return "";
+  return `<div class="brief">${d.note?`<div class="brief-title">${esc(d.note)}</div>`:""}${info.length?`<ul>${info.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`;
+}
+function deal(d){
+  const todo = d.status==='script'||d.status==='video';
+  const cls = todo?'todo':d.status;
+  const steps = STEPS.map((s,i)=>`<li class="${i<d.step?'past':i===d.step?'now '+(todo?'todo':''):''}"><span>${s}</span></li>`).join("");
+  return `<article class="deal"><div class="deal-top"><div class="brand">${esc(d.brand)}</div><span class="pill ${cls}">${LABEL[d.status]}</span></div><ol class="steps">${steps}</ol><div class="box ${cls}">${brief(d)}<p>${TEXT[d.status]}</p>${form(d)}</div></article>`;
+}
+function render(){
+  const all = DATA.accounts.flatMap(a=>a.deals);
+  const active = all.filter(d=>d.status!=='done').length, todo = all.filter(d=>d.status==='script'||d.status==='video').length;
+  const multi = DATA.accounts.length>1;
+  const sections = DATA.accounts.map(a=>{
+    const body = a.deals.length ? a.deals.map(deal).join("") : `<div class="empty">Aucune collab en cours.</div>`;
+    return `<section>${multi?`<h2>${esc(a.name)} <small>${esc(a.handle)}</small></h2>`:""}${body}</section>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `
+    <header><div class="eyebrow">Suivi des collaborations</div><h1>${esc(DATA.creator)}</h1></header>
+    <div class="summary"><span class="chip">${active} collab${active>1?"s":""} en cours</span>${todo?`<span class="chip todo">🔴 ${todo} chose${todo>1?"s":""} à envoyer</span>`:`<span class="chip ok">✅ Rien à faire</span>`}</div>
+    ${sections}`;
+}
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeIfNUzDuurmj5BmPAClgULEHdYoVH5oa6p7mSnPbJm8x0rZA/formResponse", FORM_ENTRY = "entry.1598503469";
+const keyOf = f => 'envoi:'+f.dataset.deal+'-'+f.dataset.kind;
+function setMsg(f, text, cls){ const m=f.querySelector('.msg'); m.textContent=text; m.className='msg '+(cls||''); }
+function markSent(f){ setMsg(f,'✅ Envoyé. Tu peux corriger et renvoyer.','ok'); f.querySelector('button').textContent='Renvoyer'; }
+function loadForm(f){ try{ const v=localStorage.getItem(keyOf(f)); if(v){ f.querySelector('textarea,input').value=v; markSent(f); } }catch(e){} }
+async function onSubmit(ev){
+  ev.preventDefault(); const f=ev.currentTarget; const el=f.querySelector('textarea,input'); const val=el.value.trim();
+  if(!val){ setMsg(f,'Le champ est vide.','err'); return; }
+  if(f.dataset.kind==='video' && !/^https:\/\//.test(val)){ setMsg(f,'Colle un lien qui commence par https://','err'); return; }
+  const btn=f.querySelector('button'); btn.disabled=true; setMsg(f,'Envoi en cours…');
+  try{
+    const body=new URLSearchParams(); body.set(FORM_ENTRY, JSON.stringify({page:DATA.creator, deal:f.dataset.deal, kind:f.dataset.kind, sentAt:new Date().toISOString(), content:val}));
+    await fetch(FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+    try{ localStorage.setItem(keyOf(f), val); }catch(e){}
+    markSent(f);
+  }catch(e){ setMsg(f,"L'envoi n'a pas marché. Vérifie ta connexion et réessaie, ou "+WHATSAPP.toLowerCase(),'err'); }
+  btn.disabled=false;
+}
+function boot(){
+  render();
+  const forms=[...document.querySelectorAll('form.send')];
+  forms.forEach(f=>{ f.addEventListener('submit',onSubmit); loadForm(f); });
+}
+boot();
+</script>
+</body>
+</html>
