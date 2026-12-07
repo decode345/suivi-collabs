@@ -104,13 +104,15 @@ const DATA = {
      "brand": "Abacus.AI",
      "status": "wait",
      "step": 4,
-     "id": "sraweb-abacus"
+     "id": "sraweb-abacus",
+     "etat": "Vidéo publiée. Marque relancée, on attend sa réponse."
     },
     {
      "brand": "Dreamina",
      "status": "wait",
      "step": 1,
-     "id": "sraweb-dreamina"
+     "id": "sraweb-dreamina",
+     "etat": "Script envoyé. La marque a demandé l'UID du compte Dreamina avant la suite."
     }
    ]
   },
@@ -122,13 +124,15 @@ const DATA = {
      "brand": "Tripo",
      "status": "wait",
      "step": 1,
-     "id": "websconia-tripo"
+     "id": "websconia-tripo",
+     "etat": "Script et 3 modèles 3D envoyés. On attend le lien et le code d'invitation de la marque."
     },
     {
      "brand": "Dreamina",
      "status": "wait",
      "step": 1,
-     "id": "websconia-dreamina"
+     "id": "websconia-dreamina",
+     "etat": "Script envoyé. On attend la validation de la marque."
     }
    ]
   },
@@ -145,7 +149,8 @@ const DATA = {
      "brand": "Teamily AI",
      "status": "wait",
      "step": 1,
-     "id": "decode-teamily"
+     "id": "decode-teamily",
+     "etat": "Script corrigé envoyé. On attend la validation de la marque avant de tourner."
     }
    ]
   }
@@ -167,7 +172,8 @@ function form(d){
 function brief(d){
   const todo = d.status==='script'||d.status==='video';
   const info = Array.isArray(d.info)?d.info:[];
-  if(!todo || (!d.note && !info.length)) return "";
+  if(!todo) return d.etat?`<div class="brief"><div>${esc(d.etat)}</div></div>`:"";
+  if(!d.note && !info.length) return "";
   return `<div class="brief">${d.note?`<div class="brief-title">${esc(d.note)}</div>`:""}${info.length?`<ul>${info.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`;
 }
 function deal(d){

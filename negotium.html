@@ -138,7 +138,8 @@ function form(d){
 function brief(d){
   const todo = d.status==='script'||d.status==='video';
   const info = Array.isArray(d.info)?d.info:[];
-  if(!todo || (!d.note && !info.length)) return "";
+  if(!todo) return d.etat?`<div class="brief"><div>${esc(d.etat)}</div></div>`:"";
+  if(!d.note && !info.length) return "";
   return `<div class="brief">${d.note?`<div class="brief-title">${esc(d.note)}</div>`:""}${info.length?`<ul>${info.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`;
 }
 function deal(d){
